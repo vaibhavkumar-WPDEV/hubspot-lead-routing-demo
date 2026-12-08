@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lead Routing Demo | Website Form to HubSpot</title>
+  <meta name="description" content="Live demo of a website form to HubSpot lead flow: clean data, duplicate checks, lead scoring, owner routing, deal creation and sales alerts, with the real HubSpot API calls.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234b3fc4'/%3E%3Cpath d='M8 10h9M8 16h13M8 22h6M21 9l4 4-4 4' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/SourceSans3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <div class="title">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 10h9M8 16h13M8 22h6M21 9l4 4-4 4"/></svg></span>
+        <div>
+          <h1>Lead routing demo</h1>
+          <p>A website form into HubSpot: clean data, no duplicates, scored, routed to the right rep</p>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Demo sections">
+        <button role="tab" id="tab-live" aria-controls="p-live" aria-selected="true" data-tab="live">Live demo</button>
+        <button role="tab" id="tab-flow" aria-controls="p-flow" aria-selected="false" tabindex="-1" data-tab="flow">Workflow</button>
+        <button role="tab" id="tab-rules" aria-controls="p-rules" aria-selected="false" tabindex="-1" data-tab="rules">Rules</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- LIVE -->
+    <section id="p-live" class="tabpanel" role="tabpanel" aria-labelledby="tab-live">
+      <p class="intro">Send the demo request form as different kinds of leads. The run log shows each step and the exact HubSpot API call it would make, against a sample CRM that lives in this page. Nothing is sent anywhere.</p>
+      <div class="live">
+        <div class="formcol">
+          <div class="presets" role="group" aria-label="Fill the form as">
+            <span>Fill as</span>
+            <button type="button" data-preset="high">High-fit new lead</button>
+            <button type="button" data-preset="existing">Existing contact</button>
+            <button type="button" data-preset="apac">APAC lead</button>
+            <button type="button" data-preset="low">Low-fit lead</button>
+          </div>
+          <form class="card leadform" id="leadform" novalidate>
+            <div class="lf-head">
+              <span class="lf-brand"><b>Kestrel</b> Fleet</span>
+              <h2>Book a demo</h2>
+            </div>
+            <div class="row2">
+              <div><label for="f-first">First name</label><input id="f-first" autocomplete="off" required></div>
+              <div><label for="f-last">Last name</label><input id="f-last" autocomplete="off" required></div>
+            </div>
+            <label for="f-email">Work email</label><input id="f-email" type="email" autocomplete="off" required>
+            <div class="row2">
+              <div><label for="f-phone">Phone <span class="opt">optional</span></label><input id="f-phone" type="tel" autocomplete="off"></div>
+              <div><label for="f-company">Company</label><input id="f-company" autocomplete="off" required></div>
+            </div>
+            <div class="row2">
+              <div><label for="f-fleet">Fleet size</label>
+                <select id="f-fleet" required><option value="">Choose</option><option value="1-9">1 to 9 vehicles</option><option value="10-49">10 to 49 vehicles</option><option value="50-199">50 to 199 vehicles</option><option value="200+">200 or more</option></select></div>
+              <div><label for="f-role">Your role</label>
+                <select id="f-role" required><option value="">Choose</option><option>Owner or founder</option><option>Operations manager</option><option>Fleet manager</option><option>Other</option></select></div>
+            </div>
+            <div class="row2">
+              <div><label for="f-region">Region</label>
+                <select id="f-region" required><option value="">Choose</option><option value="us_east">US East</option><option value="us_west">US West</option><option value="uk_eu">UK and Europe</option><option value="apac">India and APAC</option></select></div>
+              <div><label for="f-timeline">When do you need it?</label>
+                <select id="f-timeline" required><option value="">Choose</option><option value="this_month">This month</option><option value="1_3_months">In 1 to 3 months</option><option value="researching">Just researching</option></select></div>
+            </div>
+            <label class="check"><input type="checkbox" id="f-pricing"> Visitor came from the pricing page <span class="opt">(captured automatically on a real site)</span></label>
+            <p class="ferr" id="ferr" role="alert" hidden></p>
+            <button type="submit" class="primary">Book my demo</button>
+            <div class="thanks" id="thanks" hidden>
+              <h3 id="thanksTitle"></h3>
+              <p id="thanksText"></p>
+              <a class="primary" id="thanksLink" href="#" hidden>Pick a time</a>
+              <button type="button" class="ghost" id="again">Send another</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="logcol">
+          <div class="card summary" id="summary" hidden></div>
+          <div class="card log">
+            <div class="log-head">
+              <h2>Run log</h2>
+              <div class="log-actions">
+                <button type="button" class="ghost" id="replay" hidden>Send the same submission again</button>
+                <button type="button" class="ghost" id="resetCrm">Reset sample CRM</button>
+              </div>
+            </div>
+            <ol class="steps" id="steps" aria-live="polite">
+              <li class="empty">Pick a lead type above, or fill the form yourself, then press "Book my demo".</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKFLOW -->
+    <section id="p-flow" class="tabpanel" role="tabpanel" aria-labelledby="tab-flow" hidden>
+      <div class="sec-head">
+        <h2>Workflow</h2>
+        <p>The same steps in n8n, Make, or a HubSpot custom code action. Every lead takes this path, top to bottom.</p>
+      </div>
+      <div class="flowwrap">
+        <ol class="flow">
+          <li class="node"><b>Website form</b><span>Posts the fields as JSON with a unique submission_id and the UTM tags.</span></li>
+          <li class="node"><b>Clean the data</b><span>Trim spaces, fix name case, lowercase the email, phone to international format, flag free email domains.</span></li>
+          <li class="node"><b>Duplicate check</b><span>Stop if this submission_id was already processed, so a retry or a double click never makes a second contact or deal.</span></li>
+          <li class="node"><b>Score the lead</b><span>Fit (fleet size, role), intent (timeline, pricing page) and data quality. 0 to 100.</span></li>
+          <li class="node api"><b>Find the contact in HubSpot</b><span>One search by email.</span><code>POST /crm/objects/2026-09/contacts/search</code></li>
+          <li class="node"><b>Pick the owner</b><span>Keep an existing owner. Fleets of 200+ go to the enterprise rep. Otherwise by region, round robin in APAC. Scores under 35 get no sales owner.</span></li>
+          <li class="node api"><b>Create or update the contact</b><span>One call with every property. Lifecycle stage only ever moves forward.</span><code>POST /crm/objects/2026-09/contacts</code><code>PATCH /crm/objects/2026-09/contacts/{id}</code></li>
+          <li class="node branch">
+            <b>Score 60+ and no open deal?</b>
+            <div class="paths">
+              <div class="path yes"><i>Yes</i><b>Create the deal</b><span>In the sales pipeline, linked to the contact.</span><code>POST /crm/objects/2026-09/deals</code></div>
+              <div class="path no"><i>No</i><b>Skip</b><span>No empty deals in the pipeline.</span></div>
+            </div>
+          </li>
+          <li class="node branch">
+            <b>What stage is the lead?</b>
+            <div class="paths three">
+              <div class="path"><i>Sales qualified</i><b>Alert the owner</b><span>Chat message with the lead details and a booking link.</span></div>
+              <div class="path"><i>Marketing qualified</i><b>Nurture</b><span>Enrol in the follow-up email workflow.</span></div>
+              <div class="path"><i>Lead</i><b>Newsletter</b><span>Add to the newsletter list only.</span></div>
+            </div>
+          </li>
+          <li class="node"><b>Answer the form</b><span>The visitor sees the right next step: a booking link for sales qualified leads, a thank-you for the rest.</span></li>
+        </ol>
+        <aside class="card errbox">
+          <h3>When something fails</h3>
+          <p>If HubSpot answers with a rate limit (429) or a server error, the step retries 3 times with growing waits (1s, 4s, 16s).</p>
+          <p>If it still fails, the full submission goes to a "Failed leads" sheet and the team gets an alert. No lead is lost, and a rerun is safe because of the duplicate check.</p>
+          <h3>API calls per lead</h3>
+          <p>2 to 4 calls: search, create or update, and a deal when needed. Well inside HubSpot's limits, including 5 searches per second per account.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- RULES -->
+    <section id="p-rules" class="tabpanel" role="tabpanel" aria-labelledby="tab-rules" hidden>
+      <div class="sec-head">
+        <h2>Rules</h2>
+        <p>Plain rules the client can read and change. In a real build these live in one settings file, not scattered through the workflow.</p>
+      </div>
+      <div class="rules">
+        <div class="card">
+          <h3>Lead score</h3>
+          <table class="rt">
+            <tbody>
+              <tr><th scope="row">Fleet size</th><td>1 to 9: 5, 10 to 49: 15, 50 to 199: 25, 200+: 30</td></tr>
+              <tr><th scope="row">Role</th><td>Owner or founder: 20, Operations or fleet manager: 15, Other: 5</td></tr>
+              <tr><th scope="row">Timeline</th><td>This month: 25, 1 to 3 months: 15, Just researching: 0</td></tr>
+              <tr><th scope="row">Pricing page</th><td>Visited: 10</td></tr>
+              <tr><th scope="row">Email</th><td>Work email: 10, Free email (Gmail, Yahoo, Outlook...): minus 10</td></tr>
+              <tr><th scope="row">Phone</th><td>Given: 5</td></tr>
+            </tbody>
+          </table>
+          <h3 class="mt">Stage</h3>
+          <table class="rt">
+            <tbody>
+              <tr><th scope="row">60 to 100</th><td>Sales qualified lead, deal created, owner alerted</td></tr>
+              <tr><th scope="row">35 to 59</th><td>Marketing qualified lead, nurture emails</td></tr>
+              <tr><th scope="row">0 to 34</th><td>Lead, newsletter only</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Owner routing</h3>
+          <table class="rt">
+            <tbody>
+              <tr><th scope="row">Already has an owner</th><td>Keep them</td></tr>
+              <tr><th scope="row">Fleet 200+</th><td>Dana Brooks, enterprise</td></tr>
+              <tr><th scope="row">US East</th><td>Priya Shah</td></tr>
+              <tr><th scope="row">US West</th><td>Marcus Webb</td></tr>
+              <tr><th scope="row">UK and Europe</th><td>Hannah Clarke</td></tr>
+              <tr><th scope="row">India and APAC</th><td>Round robin: Arjun Mehta, Mei Tan</td></tr>
+              <tr><th scope="row">Score under 35</th><td>No sales owner</td></tr>
+            </tbody>
+          </table>
+          <h3 class="mt">Sample CRM before any test</h3>
+          <table class="rt crm">
+            <thead><tr><th>Contact</th><th>Stage</th><th>Owner</th></tr></thead>
+            <tbody>
+              <tr><td>Sofia Alvarez, Bluepeak Logistics</td><td>Sales qualified lead, open deal</td><td>Priya Shah</td></tr>
+              <tr><td>Tom Reyes, Cedarline Transport</td><td>Customer</td><td>Marcus Webb</td></tr>
+              <tr><td>Aisha Khan, Rivermouth Transport</td><td>Lead</td><td>None</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card wide">
+          <h3>HubSpot details this handles</h3>
+          <ul class="notes">
+            <li>Lifecycle stage only moves forward through the API. To move it back you must clear it first, so the workflow never downgrades a contact by accident.</li>
+            <li>A contact created a moment ago can be missing from search results for a short time. The duplicate check on submission_id runs first, so fast double submits are still caught.</li>
+            <li>The search endpoint allows 5 requests per second per account, so each lead uses one search, not one per field.</li>
+            <li>Uses the current date-based API paths (2026-09). The old v3 paths stop being supported in September 2027.</li>
+            <li>The deal is linked to the contact in the same create call, with HubSpot's default deal-to-contact association.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p>Built by Vaibhav Kumar. Plain HTML, CSS and JavaScript. The company, people, emails and numbers are made up, and nothing is sent to HubSpot.</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
